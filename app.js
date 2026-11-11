@@ -5,7 +5,70 @@ let sel = null;          // id of the bill open in the pad
 let showDone = false;    // show bills that already left the rail
 
 const current = () => state.orders.find(o => o.id === sel);
-const commit = () => { saveState(state); render(); };
+const commit = () => { persist(); render(); };
+
+// Cloud mirror: this laptop stays the source of truth and pushes each changed day when it can.
+// Names and notes are left out of what is sent.
+const cloudCfg = () => { try { return JSON.parse(localStorage.getItem('mala.cloud')); } catch { return null; } };
+const dirty = new Set(JSON.parse(localStorage.getItem('mala.dirty') || '[]'));
+const saveDirty = () => localStorage.setItem('mala.dirty', JSON.stringify([...dirty]));
+let syncTimer, syncing = false, cloudNote = '';
+
+function persist() {
+  saveState(state);
+  dirty.add(state.day); saveDirty();
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncCloud, 3000);
+}
+// A day can be closed and reopened on the same date, so its orders may sit in several places.
+const ordersOf = day => [...state.history.filter(h => h.day === day).flatMap(h => h.orders),
+                         ...(state.day === day ? state.orders : [])];
+
+async function syncCloud() {
+  const c = cloudCfg();
+  if (!c || syncing || !dirty.size) return;
+  syncing = true;
+  try {
+    for (const day of [...dirty]) {
+      dirty.delete(day);   // removed first: an edit made during the upload marks the day dirty again
+      const orders = ordersOf(day).map(({ id, q, t, type, spice, price, sauce, pay, status }) =>
+        ({ id, q, t, type, spice, price, sauce, pay, status }));
+      const r = await fetch(c.url + '/api/sync', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ day, orders }),
+      }).catch(() => null);
+      if (!r || !r.ok) { dirty.add(day); throw new Error(r ? String(r.status) : 'offline'); }
+    }
+    cloudNote = `ส่งขึ้นคลาวด์ล่าสุด ${clock(Date.now())} น.`;
+  } catch (e) {
+    cloudNote = e.message === '401' ? 'รหัสร้านไม่ถูกต้อง เลิกเชื่อมแล้ววางลิงก์ร้านใหม่' : 'ยังส่งขึ้นคลาวด์ไม่ได้ จะลองใหม่เอง';
+  }
+  saveDirty(); syncing = false; renderCloud();
+}
+addEventListener('online', syncCloud);
+setInterval(syncCloud, 60000);
+
+function renderCloud() {
+  const c = cloudCfg();
+  $('cloudBox').innerHTML = c
+    ? `<p>${cloudNote || (dirty.size ? 'มีข้อมูลรอส่งขึ้นคลาวด์' : 'ข้อมูลขึ้นคลาวด์ครบแล้ว')}</p>
+       <a href="${esc(c.url)}/#${encodeURIComponent(c.key)}" target="_blank" rel="noopener">เปิดหน้าสรุปออนไลน์</a>
+       <button type="button" data-cloud="off">เลิกเชื่อม</button>`
+    : `<input id="cloudLink" type="password" autocomplete="off" placeholder="วางลิงก์ร้านเพื่อเชื่อมคลาวด์" aria-label="ลิงก์ร้าน">
+       <button type="button" data-cloud="on">เชื่อม</button>`;
+}
+$('cloudBox').onclick = e => {
+  const act = e.target.dataset.cloud;
+  if (act === 'off') { localStorage.removeItem('mala.cloud'); cloudNote = ''; }
+  if (act === 'on') {
+    let u; try { u = new URL($('cloudLink').value.trim()); } catch {}
+    if (!u || u.protocol !== 'https:' && u.hostname !== 'localhost' || u.hash.length < 2) { $('cloudLink').value = ''; $('cloudLink').placeholder = 'ลิงก์ไม่ถูก ต้องเป็นลิงก์ร้านแบบเต็ม'; return; }
+    localStorage.setItem('mala.cloud', JSON.stringify({ url: u.origin, key: decodeURIComponent(u.hash.slice(1)) }));
+    for (const d of [state.day, ...state.history.map(h => h.day)]) dirty.add(d);   // send everything already on this laptop
+    saveDirty(); syncCloud();
+  }
+  if (act) renderCloud();
+};
 
 function tabHTML(o) {
   return `<button type="button" class="tab ${o.type} ${o.pay ? 'paid' : 'unpaid'}" data-id="${o.id}" aria-pressed="${o.id === sel}">
@@ -58,7 +121,7 @@ function open(id) {
 $('new').onclick = () => {
   showDone = false;
   const o = addOrder(state);
-  saveState(state);
+  persist();
   open(o.id);
   $('f-name').focus();
 };
@@ -100,7 +163,7 @@ $('del').onclick = () => {
     return;
   }
   state.orders = state.orders.filter(o => o.id !== sel);
-  saveState(state);
+  persist();
   open(null);
 };
 
@@ -109,7 +172,7 @@ function say(msg, err = false) { $('heard').textContent = msg; $('heard').classL
 function handleVoice(text) {
   const r = applyVoice(state, text);
   if (r.error) return say(`${r.error} · ได้ยินว่า “${text}”`, true);
-  saveState(state);
+  persist();
   showDone = false;
   open(isActive(r.order) ? r.order.id : null);
   say(`คิว ${qno(r.order.q)} · “${text}”`);
@@ -161,13 +224,14 @@ $('openSummary').onclick = () => {
   dayArmed = false;
   $('newDay').textContent = 'ปิดวัน เริ่มวันใหม่';
   renderSummary();
+  renderCloud();
   $('summary').showModal();
 };
 $('closeSummary').onclick = () => $('summary').close();
 $('newDay').onclick = () => {
   if (!dayArmed) { dayArmed = true; $('newDay').textContent = 'แตะอีกครั้งเพื่อล้างคิววันนี้'; return; }
   newDay(state, todayKey());
-  saveState(state);
+  persist();
   $('summary').close();
   open(null);
 };

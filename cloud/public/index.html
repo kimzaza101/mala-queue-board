@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>คิวหม่าล่า · สรุปยอด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Itim&family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --carbon: #1b2452; --carbon-deep: #121a3d; --carbon-line: #33407f;
+  --on-carbon: #dfe5ff; --on-carbon-dim: #a9b4e6;
+  --paper: #fbfaf4; --print: #2447a6; --print-soft: #2447a626; --pen: #171a33; --num: #c8161f;
+  --hi-yellow: #ffe24a; --pink: #f29bb0;
+  --form: 'Sarabun', 'Leelawadee UI', sans-serif; --hand: 'Itim', 'Sarabun', cursive; --digits: 'Alfa Slab One', 'Sarabun', serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; padding: 1.25rem 1rem 3rem; min-height: 100vh;
+  background: radial-gradient(120% 60% at 50% 0%, #2a3676, var(--carbon-deep)) fixed var(--carbon-deep);
+  color: var(--on-carbon); font: 1rem/1.5 var(--form); font-variant-numeric: tabular-nums;
+}
+::selection { background: var(--hi-yellow); color: var(--pen); }
+:focus-visible { outline: 3px solid var(--hi-yellow); outline-offset: 2px; }
+main { max-width: 44rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+h1 { margin: 0; font: 2.2rem/1.1 var(--hand); color: #fff; }
+h2 { margin: 0 0 .7rem; font: 800 1.05rem/1.2 var(--form); color: var(--print); }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .8rem; }
+.range { display: flex; border: 2px solid var(--carbon-line); border-radius: .3rem; overflow: hidden; }
+.range button { min-height: 2.75rem; padding: 0 .9rem; border: 0; background: none; color: var(--on-carbon-dim); font: 600 .95rem var(--form); cursor: pointer; }
+.range button + button { border-left: 2px solid var(--carbon-line); }
+.range button[aria-pressed="true"] { background: var(--on-carbon); color: var(--carbon); }
+
+.sheet { background: linear-gradient(176deg, #fff, var(--paper) 35%, #f1efe4); color: var(--pen); padding: 1.2rem 1.2rem 1.4rem; box-shadow: 0 2px 3px #0005, 0 18px 26px -8px #000a; }
+.sheet:nth-of-type(odd) { rotate: -.25deg; }
+.sheet:nth-of-type(even) { rotate: .2deg; }
+
+.grand { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .6rem; border-bottom: 2px dashed #171a3344; }
+.grand b { font: clamp(2.6rem, 13vw, 4rem)/1 var(--digits); color: var(--num); }
+.grand span { font-weight: 600; color: var(--print); text-align: right; }
+dl { margin: .7rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; font-weight: 800; text-align: right; }
+.warn { color: var(--num); }
+
+.bars { display: grid; grid-template-columns: auto 1fr auto; gap: .45rem .7rem; align-items: center; }
+.bars span { font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.bars b { font-size: .9rem; text-align: right; white-space: nowrap; }
+.bars i { display: block; height: 1.1rem; min-width: 2px; background: var(--print); border-radius: 0 2px 2px 0; }
+.bars i.alt { background: var(--pink); }
+.bars i.hot { background: var(--num); }
+.track { background: var(--print-soft); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1.1rem; }
+.facts div { border: 2px solid var(--print); padding: .45rem .5rem .55rem; }
+.facts small { display: block; font-size: .78rem; font-weight: 600; color: var(--print); }
+.facts b { font: 1.5rem/1.1 var(--digits); }
+.sub { margin: 1.1rem 0 .5rem; font-size: .9rem; font-weight: 800; color: var(--print); }
+.msg { text-align: center; color: var(--on-carbon-dim); padding: 2rem 0; }
+.msg.err { color: #ffb4b0; }
+
+form { display: grid; gap: .7rem; }
+form input { min-height: 3rem; padding: 0 .7rem; border: 2px solid var(--print); background: #fff; font: 1rem var(--form); color: var(--pen); }
+form button { min-height: 3rem; border: 0; background: var(--print); color: #fff; font: 800 1rem var(--form); cursor: pointer; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>สรุปยอดร้าน</h1>
+    <div class="range" role="group" aria-label="ช่วงเวลา">
+      <button type="button" data-days="7">7 วัน</button>
+      <button type="button" data-days="30" aria-pressed="true">30 วัน</button>
+      <button type="button" data-days="90">90 วัน</button>
+    </div>
+  </header>
+
+  <form id="keyForm" class="sheet" hidden>
+    <h2>ใส่รหัสร้านเพื่อดูยอด</h2>
+    <input id="keyInput" type="password" autocomplete="off" placeholder="วางลิงก์ร้านหรือรหัสร้าน" aria-label="ลิงก์ร้านหรือรหัสร้าน" required>
+    <button>ดูยอด</button>
+  </form>
+
+  <p id="msg" class="msg">กำลังโหลด…</p>
+  <section id="today" class="sheet" hidden></section>
+  <section id="daily" class="sheet" hidden></section>
+  <section id="insight" class="sheet" hidden></section>
+</main>
+
+<script>
+const SAUCE_PRICE = 10;
+const SPICE = { none: 'ไม่เผ็ด', low: 'เผ็ดน้อย', mid: 'เผ็ดกลาง', high: 'เผ็ดมาก' };
+const $ = id => document.getElementById(id);
+const baht = n => '฿' + Math.round(n).toLocaleString('th-TH');
+const total = o => (o.price || 0) + (o.sauce || 0) * SAUCE_PRICE;
+const sum = (list, f = total) => list.reduce((a, o) => a + f(o), 0);
+const dayKey = d => d.toLocaleDateString('sv-SE');
+const thDate = (key, opt) => new Date(key + 'T00:00').toLocaleDateString('th-TH', opt);
+
+// The key arrives after the # of the shop link, so it is never sent in a URL. It is kept on this device.
+let key = decodeURIComponent(location.hash.slice(1));
+if (key) { localStorage.setItem('mala.key', key); history.replaceState(null, '', location.pathname); }
+else key = localStorage.getItem('mala.key') || '';
+
+let days = 30;
+
+function bars(rows, max) {   // rows: [label, value, text, class]
+  return `<div class="bars">${rows.map(([label, v, text, cls = '']) =>
+    `<span>${label}</span><div class="track"><i class="${cls}" style="width:${max ? v / max * 100 : 0}%"></i></div><b>${text}</b>`).join('')}</div>`;
+}
+
+function render(orders) {
+  const today = dayKey(new Date());
+  const t = orders.filter(o => o.day === today);
+  const paid = k => sum(t.filter(o => o.pay === k));
+  const owed = t.filter(o => !o.pay);
+  $('today').innerHTML = `<h2>วันนี้ · ${thDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+    <div class="grand"><b>${baht(sum(t))}</b><span>${t.length} คิว</span></div>
+    <dl><dt>เงินสด</dt><dd>${baht(paid('cash'))}</dd><dt>โอน</dt><dd>${baht(paid('transfer'))}</dd>
+        <dt>โครงการรัฐ</dt><dd>${baht(paid('gov'))}</dd>
+        <dt class="${owed.length ? 'warn' : ''}">ยังไม่จ่าย</dt><dd class="${owed.length ? 'warn' : ''}">${baht(sum(owed))} (${owed.length} คิว)</dd></dl>`;
+
+  const byDay = new Map();
+  for (const o of orders) byDay.set(o.day, [...(byDay.get(o.day) || []), o]);
+  const dayRows = [...byDay].reverse().map(([d, list]) => [thDate(d, { day: 'numeric', month: 'short' }), sum(list), `${baht(sum(list))} · ${list.length} คิว`]);
+  $('daily').innerHTML = `<h2>ยอดขายรายวัน</h2>${bars(dayRows, Math.max(...dayRows.map(r => r[1]), 0))}`;
+
+  const n = orders.length, count = f => orders.filter(f).length;
+  const grill = orders.filter(o => o.type === 'grill'), shabu = orders.filter(o => o.type === 'shabu');
+  const spice = Object.keys(SPICE).map(k => [SPICE[k], count(o => o.spice === k), `${count(o => o.spice === k)} คิว`, k === 'high' ? 'hot' : '']);
+  const hours = new Map();
+  for (const o of orders) { const h = new Date(o.t).getHours(); hours.set(h, (hours.get(h) || 0) + 1); }
+  const hourRows = [...hours].sort((a, b) => a[0] - b[0]).map(([h, c]) => [`${String(h).padStart(2, '0')}:00`, c, `${c} คิว`]);
+  $('insight').innerHTML = `<h2>วิเคราะห์ ${days} วันล่าสุด</h2>
+    <div class="facts"><div><small>ยอดรวม</small><b>${baht(sum(orders))}</b></div>
+      <div><small>เฉลี่ยต่อคิว</small><b>${baht(n ? sum(orders) / n : 0)}</b></div>
+      <div><small>น้ำจิ้ม</small><b>${sum(orders, o => o.sauce || 0)} ถ้วย</b></div></div>
+    <p class="sub">ปิ้งย่าง เทียบ ชาบู</p>
+    ${bars([['ปิ้งย่าง', sum(grill), `${baht(sum(grill))} · ${grill.length} คิว`], ['ชาบู', sum(shabu), `${baht(sum(shabu))} · ${shabu.length} คิว`, 'alt']], Math.max(sum(grill), sum(shabu)))}
+    <p class="sub">ความเผ็ดที่ลูกค้าสั่ง (ปิ้งย่าง)</p>
+    ${bars(spice, Math.max(...spice.map(r => r[1])))}
+    <p class="sub">ช่วงเวลาที่ลูกค้าเข้า</p>
+    ${bars(hourRows, Math.max(...hourRows.map(r => r[1]), 0))}`;
+}
+
+async function load() {
+  const show = on => ['today', 'daily', 'insight'].forEach(id => $(id).hidden = !on);
+  const say = (text, err = false) => { $('msg').textContent = text; $('msg').className = err ? 'msg err' : 'msg'; $('msg').hidden = !text; };
+  $('keyForm').hidden = !!key;
+  if (!key) { show(false); return say(''); }
+  say('กำลังโหลด…');
+  const from = new Date(); from.setDate(from.getDate() - days + 1);
+  try {
+    const r = await fetch(`/api/stats?from=${dayKey(from)}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (r.status === 401) { localStorage.removeItem('mala.key'); key = ''; $('keyForm').hidden = false; show(false); return say('รหัสร้านไม่ถูกต้อง ลองใส่ใหม่', true); }
+    if (!r.ok) throw new Error(r.status);
+    const { orders } = await r.json();
+    render(orders);
+    show(true);
+    say(orders.length ? '' : 'ยังไม่มีข้อมูลในช่วงนี้');
+  } catch { show(false); say('โหลดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', true); }
+}
+
+document.querySelector('.range').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  days = Number(b.dataset.days);
+  for (const x of document.querySelectorAll('.range button')) x.setAttribute('aria-pressed', x === b);
+  load();
+};
+$('keyForm').onsubmit = e => {
+  e.preventDefault();
+  key = $('keyInput').value.trim().split('#').pop();
+  localStorage.setItem('mala.key', key);
+  $('keyInput').value = '';
+  load();
+};
+load();
+</script>
+</body>
+</html>

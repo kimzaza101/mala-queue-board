@@ -1,0 +1,9 @@
+{
+  "name": "mala-queue",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mala-queue", "database_id": "REPLACE_AFTER_D1_CREATE" }
+  ]
+}

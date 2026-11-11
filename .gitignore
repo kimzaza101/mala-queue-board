@@ -1,1 +1,5 @@
 .impeccable/
+cloud/.dev.vars
+cloud/.wrangler/
+cloud/LINK.txt
+node_modules/
