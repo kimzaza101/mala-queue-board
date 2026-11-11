@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คิวหม่าล่า · จดออเดอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Itim&family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="control">
+<!--
+THESIS: Every order is a paper bill from a Thai cash-bill book, clipped to a steel rail. Refuses the dark dashboard of identical status cards.
+OWN-WORLD: Carbon-paper indigo ground; white sheets for grilled, pink copy sheets for shabu; blue form print, red numbering-machine digits, pen handwriting, rubber stamps, steel clips.
+STORY: The owner glances up, sees whose bill is whose, what it is, and which bills still carry the red unpaid stub; one touch below changes it.
+FIRST VIEWPORT: Top screen is the rail, bills hanging in rows sized to fill 1920x1080. Bottom screen (1920x515) is one row: new-bill button, bill tabs, and the open bill as a three-line form.
+FORM: Restaurant order bills on a rail, the user's pick from the dealt hand; seed 28a15c83.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+<nav class="side">
+  <button id="new" class="new" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+    ออเดอร์ใหม่
+  </button>
+  <button id="openBoard" type="button">เปิดกระดาน</button>
+  <button id="openSummary" type="button">สรุปวัน</button>
+</nav>
+
+<section class="strip" aria-label="คิวทั้งหมด">
+  <div id="tabs" class="tabs"></div>
+  <button id="toggleDone" class="toggle-done" type="button" aria-pressed="false"></button>
+</section>
+
+<form id="pad" class="pad" autocomplete="off" hidden>
+  <div class="row">
+    <output class="padno"><small>เลขที่</small><b id="f-q"></b></output>
+    <label class="field grow"><span>ชื่อลูกค้า</span><input id="f-name" name="name" maxlength="30" enterkeyhint="next"></label>
+    <label class="field price"><span>ราคาของ (บาท)</span><input id="f-price" name="price" inputmode="numeric" maxlength="5"></label>
+    <div class="field stepper" role="group" aria-label="น้ำจิ้ม ถ้วยละ 10 บาท">
+      <span>น้ำจิ้ม ×10</span>
+      <button type="button" data-sauce="-1" aria-label="ลดน้ำจิ้ม">−</button>
+      <b id="f-sauce">0</b>
+      <button type="button" data-sauce="1" aria-label="เพิ่มน้ำจิ้ม">+</button>
+    </div>
+    <output class="sum"><small>รวม</small><b id="f-total"></b></output>
+  </div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="ประเภท">
+      <button type="button" data-k="type" data-v="grill">ปิ้งย่าง</button>
+      <button type="button" data-k="type" data-v="shabu">ชาบู</button>
+    </div>
+    <div class="seg" id="spiceSeg" role="group" aria-label="ความเผ็ด">
+      <button type="button" data-k="spice" data-v="none">ไม่เผ็ด</button>
+      <button type="button" data-k="spice" data-v="low">น้อย</button>
+      <button type="button" data-k="spice" data-v="mid">กลาง</button>
+      <button type="button" data-k="spice" data-v="high">มาก</button>
+    </div>
+    <label class="field grow"><span>หมายเหตุ</span><input id="f-note" name="note" maxlength="40"></label>
+  </div>
+  <div class="row">
+    <div class="seg pay" role="group" aria-label="การจ่ายเงิน">
+      <button type="button" data-k="pay" data-v="" class="unpaid">ยังไม่จ่าย</button>
+      <button type="button" data-k="pay" data-v="cash">เงินสด</button>
+      <button type="button" data-k="pay" data-v="transfer">โอน</button>
+      <button type="button" data-k="pay" data-v="gov">โครงการรัฐ</button>
+    </div>
+    <div class="seg" role="group" aria-label="สถานะ">
+      <button type="button" data-k="status" data-v="wait">รอทำ</button>
+      <button type="button" data-k="status" data-v="cook">กำลังทำ</button>
+      <button type="button" data-k="status" data-v="done">เสร็จ</button>
+      <button type="button" data-k="status" data-v="picked">รับแล้ว</button>
+    </div>
+    <button type="button" id="del" class="del" aria-label="ลบออเดอร์นี้">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>
+      <span>ลบ</span>
+    </button>
+  </div>
+</form>
+<p id="empty" class="pad empty">ยังไม่มีบิลเปิดอยู่<br>แตะ <b>ออเดอร์ใหม่</b> เพื่อเริ่มคิวแรก</p>
+
+<dialog id="summary" class="summary">
+  <h1>สรุปยอด <span id="s-day"></span></h1>
+  <div id="s-body"></div>
+  <div class="dlg-actions">
+    <button type="button" id="newDay" class="danger">ปิดวัน เริ่มวันใหม่</button>
+    <button type="button" id="closeSummary">กลับไปขาย</button>
+  </div>
+</dialog>
+
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

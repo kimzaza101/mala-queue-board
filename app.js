@@ -1,0 +1,139 @@
+// Control screen (bottom touch display).
+const $ = id => document.getElementById(id);
+let state = loadState();
+let sel = null;          // id of the bill open in the pad
+let showDone = false;    // show bills that already left the rail
+
+const current = () => state.orders.find(o => o.id === sel);
+const commit = () => { saveState(state); render(); };
+
+function tabHTML(o) {
+  return `<button type="button" class="tab ${o.type} ${o.pay ? 'paid' : 'unpaid'}" data-id="${o.id}" aria-pressed="${o.id === sel}">
+    <b>${qno(o.q)}</b>
+    <span class="tname">${esc(o.name) || '—'}</span>
+    <span class="tstatus">${STATUS[o.status]}</span>
+    <span class="tpay">${o.pay ? PAY[o.pay] : 'ยังไม่จ่าย'} ${baht(total(o))}</span>
+  </button>`;
+}
+
+function render() {
+  const gone = state.orders.filter(o => !isActive(o));
+  const list = state.orders.filter(o => showDone ? !isActive(o) : isActive(o));
+  $('tabs').innerHTML = list.map(tabHTML).join('') ||
+    `<p class="none">${showDone ? 'ยังไม่มีบิลที่จบแล้ว' : 'ไม่มีคิวค้าง'}</p>`;
+  $('toggleDone').textContent = showDone ? 'กลับไปคิวค้าง' : `จบแล้ว ${gone.length}`;
+  $('toggleDone').setAttribute('aria-pressed', showDone);
+
+  const o = current();
+  $('pad').hidden = !o;
+  $('empty').hidden = !!o;
+  if (!o) return;
+  $('pad').className = `pad ${o.type}`;
+  $('f-q').textContent = qno(o.q);
+  $('f-sauce').textContent = o.sauce;
+  $('f-total').textContent = baht(total(o));
+  $('spiceSeg').classList.toggle('off', o.type !== 'grill');
+  $('spiceSeg').classList.toggle('ask', o.type === 'grill' && !o.spice);
+  for (const b of $('pad').querySelectorAll('[data-k]')) {
+    b.setAttribute('aria-pressed', (o[b.dataset.k] ?? '') === b.dataset.v);
+    b.disabled = b.dataset.k === 'spice' && o.type !== 'grill';
+  }
+}
+
+// Inputs are filled only when another bill is opened, so typing is never overwritten.
+function open(id) {
+  sel = id;
+  const o = current();
+  if (o) {
+    $('f-name').value = o.name;
+    $('f-price').value = o.price || '';
+    $('f-note').value = o.note;
+  }
+  resetDel();
+  render();
+  document.querySelector('.tab[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+$('new').onclick = () => {
+  showDone = false;
+  const o = addOrder(state);
+  saveState(state);
+  open(o.id);
+  $('f-name').focus();
+};
+
+$('tabs').onclick = e => { const t = e.target.closest('.tab'); if (t) open(t.dataset.id); };
+$('toggleDone').onclick = () => { showDone = !showDone; render(); };
+
+$('pad').oninput = e => {
+  const o = current(); if (!o) return;
+  if (e.target.name === 'price') {
+    e.target.value = e.target.value.replace(/\D/g, '');
+    o.price = Number(e.target.value) || 0;
+  } else o[e.target.name] = e.target.value;
+  commit();
+};
+$('pad').onsubmit = e => e.preventDefault();
+$('f-name').onkeydown = e => { if (e.key === 'Enter') $('f-price').focus(); };
+$('f-price').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+
+$('pad').onclick = e => {
+  const o = current(); if (!o) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sauce) o.sauce = Math.max(0, o.sauce + Number(b.dataset.sauce));
+  else if (b.dataset.k === 'type') setType(o, b.dataset.v);
+  else if (b.dataset.k) o[b.dataset.k] = b.dataset.v || null;
+  else return;
+  commit();
+  if (!isActive(o) && !showDone) open(null);   // bill finished: clear the pad
+};
+
+// Delete asks for a second touch instead of a popup.
+let delArmed;
+function resetDel() { clearTimeout(delArmed); delArmed = null; $('del').classList.remove('armed'); $('del').lastElementChild.textContent = 'ลบ'; }
+$('del').onclick = () => {
+  if (!delArmed) {
+    $('del').classList.add('armed');
+    $('del').lastElementChild.textContent = 'แตะอีกครั้ง';
+    delArmed = setTimeout(resetDel, 3000);
+    return;
+  }
+  state.orders = state.orders.filter(o => o.id !== sel);
+  saveState(state);
+  open(null);
+};
+
+$('openBoard').onclick = () => window.open('board.html', 'mala-board');
+
+function renderSummary() {
+  const s = summarize(state.orders);
+  $('s-day').textContent = new Date(state.day).toLocaleDateString('th-TH', { dateStyle: 'long' });
+  const row = (k, v, cls = '') => `<tr class="${cls}"><th>${k}</th><td>${v}</td></tr>`;
+  $('s-body').innerHTML = `<table>
+    ${row('จำนวนคิว', `${s.count} คิว`)}
+    ${row('ปิ้งย่าง / ชาบู', `${s.type.grill} / ${s.type.shabu}`)}
+    ${row('น้ำจิ้มที่ขาย', `${s.sauce} ถ้วย`)}
+    ${row('เงินสด', baht(s.pay.cash))}
+    ${row('โอน', baht(s.pay.transfer))}
+    ${row('โครงการรัฐ', baht(s.pay.gov))}
+    ${row('ยังไม่จ่าย', `${baht(s.unpaid)} (${s.unpaidCount} คิว)`, s.unpaid ? 'warn' : '')}
+    ${row('ยอดรวมทั้งวัน', baht(s.total), 'grand')}
+  </table>`;
+}
+let dayArmed = false;
+$('openSummary').onclick = () => {
+  dayArmed = false;
+  $('newDay').textContent = 'ปิดวัน เริ่มวันใหม่';
+  renderSummary();
+  $('summary').showModal();
+};
+$('closeSummary').onclick = () => $('summary').close();
+$('newDay').onclick = () => {
+  if (!dayArmed) { dayArmed = true; $('newDay').textContent = 'แตะอีกครั้งเพื่อล้างคิววันนี้'; return; }
+  newDay(state, todayKey());
+  saveState(state);
+  $('summary').close();
+  open(null);
+};
+
+open(state.orders.filter(isActive).at(-1)?.id ?? null);

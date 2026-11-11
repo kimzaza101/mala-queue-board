@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mala", "runtimeExecutable": "D:\\ClaudeSkills\\venv\\Scripts\\python.exe", "runtimeArgs": ["-m", "http.server", "4173"], "port": 4173 }
+  ]
+}

@@ -1,0 +1,280 @@
+/* World: Thai cash-bill book. Carbon-paper ground, paper bills, blue form print,
+   red numbering-machine digits, pen handwriting, rubber stamps, steel rail. */
+:root {
+  --carbon: #1b2452;
+  --carbon-deep: #121a3d;
+  --carbon-line: #33407f;
+  --on-carbon: #dfe5ff;
+  --on-carbon-dim: #a9b4e6;
+  --paper: #fbfaf4;
+  --paper-pink: #fbd3dc;
+  --print: #2447a6;        /* blue form ink */
+  --print-soft: #2447a633;
+  --pen: #171a33;          /* ballpoint */
+  --num: #c8161f;          /* numbering-machine red */
+  --hi-yellow: #ffe24a;
+  --hi-green: #9be8a8;
+  --form: 'Sarabun', 'Leelawadee UI', 'Tahoma', sans-serif;
+  --hand: 'Itim', 'Sarabun', 'Leelawadee UI', cursive;
+  --digits: 'Alfa Slab One', 'Sarabun', serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: var(--carbon);
+  background-image: radial-gradient(120% 90% at 50% 0%, #26327000, var(--carbon-deep));
+  color: var(--on-carbon);
+  font-family: var(--form);
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+::selection { background: var(--hi-yellow); color: var(--pen); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--hi-yellow); outline-offset: 2px; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+p, h1 { margin: 0; }
+
+/* ───────────── Bill (queue board) ───────────── */
+.ticket {
+  container-type: size;
+  position: relative;
+  height: var(--th);
+  aspect-ratio: 5 / 6;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto auto;
+  /* cq units on the container itself resolve against the viewport, so its own box uses % and px */
+  padding: 9.6% 6.5% 0;
+  white-space: nowrap;
+  background: var(--paper);
+  color: var(--pen);
+  box-shadow: 0 1px 0 #fff8 inset, 0 2px 4px #0004, 0 14px 22px -6px #0009;
+  transform: rotate(calc(var(--tilt) * .45deg));
+  transform-origin: 50% -4%;
+}
+.ticket::before {   /* ruled lines of the form */
+  content: ''; position: absolute; z-index: -1; inset: 27cqh 0 auto; height: 41cqh;
+  background: repeating-linear-gradient(transparent 0 calc(10cqh - 1px), var(--print-soft) 0 10cqh);
+}
+.ticket.shabu { background-color: var(--paper-pink); }
+
+.clip {
+  position: absolute; left: 50%; top: -6.5cqh; translate: -50% 0;
+  width: 24cqw; height: 11cqh;
+  border-radius: 1.2cqh 1.2cqh .6cqh .6cqh;
+  background: linear-gradient(#f4f6fa, #aab2c2 45%, #6d7689 46%, #c9cfdb);
+  box-shadow: 0 .8cqh 1.2cqh #0006;
+}
+.clip::after {
+  content: ''; position: absolute; inset: 30% 38% auto; aspect-ratio: 1;
+  border-radius: 50%; background: var(--carbon-deep); box-shadow: 0 1px 0 #fff9;
+}
+
+.ticket header { display: flex; align-items: flex-start; justify-content: space-between; gap: 3cqw; }
+.no {
+  font: 16cqh/0.9 var(--digits); color: var(--num);
+  display: flex; align-items: baseline; gap: 2cqw; letter-spacing: .02em;
+}
+.no small { font: 600 4cqh/1 var(--form); color: var(--print); letter-spacing: 0; }
+.type {
+  font: 800 6.6cqh/1 var(--form); color: var(--print);
+  border: .6cqh solid var(--print); padding: 1.6cqh 2.6cqw 2cqh; margin-top: .6cqh;
+}
+.shabu .type { background: var(--print); color: var(--paper-pink); }
+
+.name {
+  font: 12.5cqh/1.4 var(--hand); margin-top: 1cqh;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.name .blank { color: #171a3366; font-size: .7em; }
+.detail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4cqw; font: 600 5.8cqh/1.4 var(--form); overflow: hidden; }
+.spice { display: inline-flex; align-items: center; gap: 1cqw; }
+.spice.ask { background: var(--hi-yellow); padding: 0 2cqw; }
+.chili { width: 6.4cqh; height: 6.4cqh; stroke: #171a3355; stroke-width: 1.6; }
+.chili.on { fill: var(--num); stroke: var(--num); }
+.sauce { color: var(--print); }
+.note { font: 6cqh/1.4 var(--hand); color: var(--print); overflow: hidden; text-overflow: ellipsis; min-height: 0; }
+
+.status {
+  align-self: end; justify-self: start;
+  font: 800 6.6cqh/1 var(--form); padding: 1.4cqh 2.6cqw 1.9cqh; margin: 0 0 2.4cqh -1cqw;
+  border: .5cqh dashed #171a3355;
+}
+.st-cook .status { background: var(--hi-yellow); border-color: transparent; }
+.st-done .status { background: var(--hi-green); border-color: transparent; }
+.st-done .status::after { content: ' · เรียกรับ'; }
+.st-picked .status { text-decoration: line-through; }
+
+.ticket footer {
+  margin: 0 -6.5cqw; padding: 2.2cqh 6.5cqw 3cqh;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 3cqw;
+  border-top: .5cqh dashed #171a3366;   /* tear-off stub */
+}
+.payline { font: 800 6.4cqh/1 var(--form); }
+.amt { font: 10cqh/1 var(--digits); }
+.unpaid footer { background: var(--num); color: #fff; border-top-color: #fff9; }
+.paid .payline { color: var(--print); }
+
+.stamp {
+  position: absolute; right: 4cqw; bottom: 33cqh; rotate: -11deg;
+  display: grid; justify-items: center; gap: .6cqh;
+  font: 800 7.4cqh/1 var(--form); color: var(--print);
+  border: .9cqh double var(--print); border-radius: 1.4cqh; padding: 1.6cqh 3cqw 2.2cqh;
+  mix-blend-mode: multiply; opacity: .86;
+}
+.stamp small { font-size: .58em; }
+
+/* ───────────── Queue board (top screen) ───────────── */
+.board { display: grid; grid-template-rows: auto 1fr; }
+.tally { display: flex; align-items: baseline; gap: 2.5rem; padding: 1.1rem 2rem .9rem; font-size: clamp(1rem, 1.25vw, 1.5rem); }
+.tally h1 { font: 800 1.5em/1 var(--form); }
+.tally p { display: flex; gap: 2.2em; margin-left: auto; color: var(--on-carbon-dim); }
+.tally b { color: var(--on-carbon); font-weight: 800; }
+.tally .owed, .tally .owed b { color: #ffb4b0; }
+
+.rail {
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(var(--rows), 1fr) / repeat(var(--cols), 1fr);
+  /* one steel bar per row */
+  background: linear-gradient(#eef1f6, #9aa3b5 40%, #5d667a 52%, #b9c0cf 90%, transparent 0) 0 0 / 100% calc(100% / var(--rows));
+  background-size: 100% calc(100% / var(--rows));
+  background-image: linear-gradient(transparent 12px, #eef1f6 12px, #9aa3b5 18px, #5d667a 21px, #b9c0cf 25px, #0005 26px, transparent 32px);
+}
+.slot { display: grid; justify-items: center; align-content: start; padding-top: 34px; min-width: 0; }
+.slot.fresh .ticket { animation: hang .9s var(--ease) both; }
+.slot.stamped .stamp { animation: thump .45s var(--ease) both; }
+@keyframes hang {
+  0% { transform: translateY(-18%) rotate(-9deg); opacity: 0; }
+  45% { transform: rotate(4deg); opacity: 1; }
+  72% { transform: rotate(-1.6deg); }
+}
+@keyframes thump { 0% { scale: 1.9; opacity: 0; filter: blur(3px); } 60% { scale: .94; opacity: .95; filter: none; } }
+.idle { grid-column: 1 / -1; place-self: center; text-align: center; font: 800 clamp(2rem, 4vw, 4rem)/1.3 var(--form); color: var(--carbon-line); }
+.idle small { font-size: .4em; font-weight: 600; color: var(--on-carbon-dim); }
+
+/* ───────────── Control screen (bottom touch screen, wide and short) ───────────── */
+html:has(.control) { font-size: clamp(14px, 4.5vh, 22px); }   /* everything scales with the short height */
+.control {
+  display: grid;
+  grid-template-columns: 8.2rem minmax(0, 1fr) minmax(0, 54rem);
+  gap: .7rem; padding: .7rem;
+}
+
+.side { display: grid; grid-template-rows: 1fr auto auto; gap: .5rem; min-height: 0; }
+.side button {
+  min-height: 3.2rem; border-radius: .3rem;
+  border: 2px solid var(--carbon-line); color: var(--on-carbon); font-weight: 600;
+  transition: background .15s, translate .1s;
+}
+.side button:active { translate: 0 2px; background: var(--carbon-line); }
+.side .new {
+  display: grid; place-content: center; justify-items: center; gap: .3rem;
+  background: var(--num); border-color: transparent; color: #fff; font: 800 1.15rem/1.1 var(--form);
+  box-shadow: 0 .25rem 0 #7d0c13, 0 .7rem 1.2rem -.4rem #000a;
+}
+.side .new:active { background: #a81119; box-shadow: 0 .1rem 0 #7d0c13; }
+.side .new svg { width: 2.6rem; height: 2.6rem; stroke-width: 3; }
+
+.strip { display: grid; grid-template-rows: 1fr auto; gap: .5rem; min-width: 0; min-height: 0; }
+.tabs {
+  display: flex; gap: .5rem; overflow-x: auto; overflow-y: hidden; padding: .3rem .2rem .4rem;
+  scrollbar-width: thin; scrollbar-color: var(--carbon-line) transparent; overscroll-behavior: contain;
+}
+.tab {
+  flex: 0 0 6.6rem; display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: .15rem;
+  padding: .45rem .5rem 0; text-align: left; overflow: hidden;
+  background: var(--paper); color: var(--pen);
+  box-shadow: 0 .2rem .5rem #0007;
+  transition: translate .2s var(--ease), box-shadow .2s;
+}
+.tab.shabu { background: var(--paper-pink); }
+.tab b { font: 2rem/0.95 var(--digits); color: var(--num); }
+.tname { font: 1.15rem/1.2 var(--hand); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tstatus { font-size: .82rem; font-weight: 600; color: var(--print); }
+.tpay { justify-self: stretch; margin: 0 -.5rem; padding: .25rem .5rem .35rem; font-size: .8rem; font-weight: 800; border-top: 2px dashed #171a3355; white-space: nowrap; color: var(--print); }
+.tab.unpaid .tpay { background: var(--num); color: #fff; border-top-color: #fff9; }
+.tab[aria-pressed="true"] { translate: 0 -.3rem; box-shadow: 0 0 0 3px var(--hi-yellow), 0 .6rem 1rem #000a; }
+.none { margin: auto; color: var(--on-carbon-dim); }
+.toggle-done {
+  justify-self: start; min-height: 2.6rem; padding: 0 1rem; border-radius: .3rem;
+  border: 2px solid var(--carbon-line); color: var(--on-carbon-dim); font-weight: 600; font-size: .9rem;
+}
+.toggle-done[aria-pressed="true"] { background: var(--on-carbon); color: var(--carbon); border-color: transparent; }
+
+/* the open bill, as a three-line printed form */
+.pad {
+  display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: .5rem;
+  padding: .6rem .7rem; min-height: 0;
+  background: var(--paper); color: var(--pen);
+  box-shadow: 0 .3rem 0 #c9c6b6, 0 .6rem 0 #b3b0a0, 0 1.2rem 2rem -.5rem #000b;   /* thickness of the bill book */
+  user-select: text;
+}
+.pad[hidden] { display: none; }
+.pad.shabu { background: var(--paper-pink); box-shadow: 0 .3rem 0 #d9aab5, 0 .6rem 0 #c2929d, 0 1.2rem 2rem -.5rem #000b; }
+.pad.empty { place-content: center; text-align: center; font-size: 1.15rem; line-height: 1.7; color: #171a3399; }
+.pad.empty b { color: var(--num); }
+.row { display: flex; gap: .5rem; min-height: 0; }
+.grow { flex: 1 1 8rem; min-width: 0; }
+
+.padno, .sum { display: grid; align-content: center; justify-items: center; padding: 0 .4rem; flex: none; }
+.padno small, .sum small { font-size: max(.7rem, 11.5px); font-weight: 600; color: var(--print); }
+.padno b { font: 2.3rem/0.95 var(--digits); color: var(--num); }
+.sum { min-width: 5.5rem; border: 2px solid var(--pen); }
+.sum b { font: 1.7rem/1 var(--digits); }
+
+.field { position: relative; display: block; border: 2px solid var(--print); }
+.field > span { position: absolute; left: .45rem; top: .15rem; font-size: max(.7rem, 11.5px); font-weight: 600; color: var(--print); pointer-events: none; white-space: nowrap; }
+.field input {
+  width: 100%; height: 100%; min-height: 3.2rem; border: 0; background: none; outline: 0;
+  padding: 1rem .5rem .1rem; font: 1.45rem/1 var(--hand); color: var(--pen); caret-color: var(--num);
+}
+.field:focus-within { background: #fff; box-shadow: 0 0 0 3px var(--hi-yellow); }
+.price { flex: 0 0 7.5rem; }
+.price input { font-family: var(--digits); font-size: 1.5rem; }
+.stepper { flex: none; display: flex; align-items: stretch; }
+.stepper b { align-self: center; width: 2.2rem; padding-top: .7rem; text-align: center; font: 1.6rem/1 var(--digits); }
+.stepper button { width: 3.3rem; font: 800 1.9rem/1 var(--form); color: var(--print); }
+.stepper button:active { background: var(--print); color: #fff; }
+
+.seg { display: flex; flex: 1 1 0; min-width: 0; border: 2px solid var(--print); }
+.row:nth-child(2) .seg:first-child { flex: 0 0 11rem; }
+.seg button {
+  flex: 1 1 0; min-width: 0; min-height: 3.2rem; padding: 0 .2rem;
+  font-weight: 800; font-size: 1rem; color: var(--print); white-space: nowrap;
+  transition: background .12s;
+}
+.seg button + button { border-left: 2px solid var(--print); }
+.seg button:active { background: var(--print-soft); }
+.seg button[aria-pressed="true"] { background: var(--print); color: #fff; }
+.seg .unpaid[aria-pressed="true"] { background: var(--num); }
+.seg.off { opacity: .35; }
+.seg.ask { box-shadow: 0 0 0 3px var(--hi-yellow); background: #fff6b8; }
+
+.del { flex: none; width: 4.6rem; display: grid; place-content: center; justify-items: center; font-size: max(.72rem, 11.5px); font-weight: 600; color: #171a33b3; border: 2px dashed #171a3355; }
+.del svg { width: 1.5rem; height: 1.5rem; }
+.del.armed { background: var(--num); color: #fff; border-color: transparent; }
+
+/* day summary: a deliberate interruption at closing time */
+.summary { border: 0; padding: 1.4rem 1.6rem; width: min(34rem, 92vw); max-height: 94vh; background: var(--paper); color: var(--pen); box-shadow: 0 2rem 4rem #000c; }
+.summary::backdrop { background: #0b1030cc; }
+.summary h1 { font: 800 1.3rem/1.2 var(--form); color: var(--print); margin-bottom: .6rem; }
+.summary table { width: 100%; border-collapse: collapse; }
+.summary th, .summary td { padding: .32rem 0; border-bottom: 1px solid var(--print-soft); font-size: 1.05rem; }
+.summary th { text-align: left; font-weight: 600; }
+.summary td { text-align: right; font-weight: 800; }
+.summary .warn td, .summary .warn th { color: var(--num); }
+.summary .grand th, .summary .grand td { border-bottom: 0; padding-top: .6rem; font-size: 1.2rem; }
+.summary .grand td { font: 2rem/1 var(--digits); }
+.dlg-actions { display: flex; gap: .6rem; margin-top: .9rem; }
+.dlg-actions button { flex: 1; min-height: 3.2rem; font-weight: 800; border: 2px solid var(--print); color: var(--print); }
+.dlg-actions .danger { border-color: var(--num); color: var(--num); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
