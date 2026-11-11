@@ -11,8 +11,9 @@
 </head>
 <body class="board">
 <header class="tally">
-  <h1>คิววันนี้</h1>
+  <h1>คิววันนี้ <small id="date"></small></h1>
   <p id="tally"></p>
+  <time id="clock"></time>
 </header>
 <main id="rail" class="rail"></main>
 <script src="shared.js"></script>
@@ -47,11 +48,15 @@ function draw() {
   const owed = orders.filter(o => !o.pay);
   document.getElementById('tally').innerHTML =
     `<span>รอทำ <b>${c('wait')}</b></span><span>กำลังทำ <b>${c('cook')}</b></span><span>เสร็จรอรับ <b>${c('done')}</b></span>` +
-    `<span class="${owed.length ? 'owed' : ''}">ค้างจ่าย <b>${owed.length} คิว · ${baht(owed.reduce((a, o) => a + total(o), 0))}</b></span>`;
+    `<span class="${owed.length ? 'owed' : ''}">ค้างจ่าย <b>${owed.length}</b><b>${baht(owed.reduce((a, o) => a + total(o), 0))}</b></span>`;
+  const now = new Date();
+  document.getElementById('date').textContent = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('clock').textContent = clock(now);
 }
 
 addEventListener('storage', e => { if (e.key === STORE_KEY) draw(); });
 addEventListener('resize', draw);
+setInterval(draw, 30000);   // keeps the clock and waiting minutes current
 draw();
 </script>
 </body>

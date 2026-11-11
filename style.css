@@ -282,6 +282,68 @@ html:has(.control) { font-size: clamp(14px, 4.5vh, 22px); }   /* everything scal
 .dlg-actions button { flex: 1; min-height: 3.2rem; font-weight: 800; border: 2px solid var(--print); color: var(--print); }
 .dlg-actions .danger { border-color: var(--num); color: var(--num); }
 
+/* ───────────── Finish: paper grain, torn stubs, order time ───────────── */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tear: conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 100%;
+}
+body { background-image: var(--grain), radial-gradient(120% 90% at 50% 0%, #2a3676, var(--carbon-deep)); }
+
+/* the sheet is a pseudo-element so the torn edge does not cut the steel clip */
+.ticket { background: none; box-shadow: none; filter: drop-shadow(0 2px 2px #0005) drop-shadow(0 16px 18px #0008); isolation: isolate; }
+.ticket::after {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: var(--grain), linear-gradient(175deg, #fff 0%, var(--paper) 30%, #f1efe4 100%);
+  -webkit-mask: var(--tear); mask: var(--tear);
+}
+.ticket.shabu { background: none; }
+.ticket.shabu::after { background: var(--grain), linear-gradient(175deg, #fde6ea 0%, var(--paper-pink) 35%, #f4c2cd 100%); }
+.ticket footer { -webkit-mask: var(--tear); mask: var(--tear); padding-bottom: 3.6cqh; }
+.unpaid footer { background: var(--grain), var(--num); }
+
+.time {
+  position: absolute; inset: 2.4cqh 6.5cqw auto;
+  display: flex; justify-content: space-between;
+  font: 600 4.2cqh/1 var(--form); color: var(--print);
+}
+.time.late span:last-child { color: #fff; background: var(--num); padding: .5cqh 1.6cqw .9cqh; margin: -.5cqh -1cqw 0 0; font-weight: 800; }
+.clip { background: linear-gradient(#fdfdfe, #b4bccb 42%, #646d80 46%, #8f98aa 60%, #dfe3ea); width: 20cqw; height: 12cqh; top: -8cqh; border-radius: 1.4cqh 1.4cqh .5cqh .5cqh; }
+.stamp { text-shadow: 0 0 1px var(--print); letter-spacing: .02em; -webkit-mask: var(--grain) 0 0 / 60px, linear-gradient(#000c, #000c); mask: var(--grain) 0 0 / 60px, linear-gradient(#000c, #000c); }
+.no { text-shadow: 0 0 1px #c8161f88; }   /* slight ink spread of a numbering machine */
+
+/* board header: a strip of the bill book's cover */
+.tally { align-items: center; padding: 1rem 2.2rem .8rem; }
+.tally h1 { font: 1.9em/1 var(--hand); letter-spacing: .01em; color: #fff; }
+.tally h1 small { font: 600 .5em/1 var(--form); color: var(--on-carbon-dim); margin-left: .8em; }
+.tally p { gap: .7em; align-items: stretch; }
+.tally p span {
+  display: flex; align-items: baseline; gap: .55em; padding: .35em .8em .45em;
+  background: var(--grain), var(--paper); color: var(--print); font-weight: 600;
+  box-shadow: 0 3px 8px #0006; rotate: -.6deg;
+}
+.tally p span:nth-child(even) { rotate: .5deg; }
+.tally p b { font: 1.35em/1 var(--digits); color: var(--pen); }
+.tally .owed { background: var(--grain), var(--num); color: #fff; }
+.tally .owed b { color: #fff; }
+.tally time { font: 1.9em/1 var(--digits); color: var(--hi-yellow); margin-left: 1.2em; }
+
+.rail { background-image: linear-gradient(transparent 8px, #f6f8fb 8px, #c3cad6 13px, #7f899c 20px, #555e72 23px, #a9b1c1 28px, #e6e9ef 31px, #0007 32px, transparent 44px); }
+.slot { padding-top: 44px; }
+
+/* control screen: handwriting on ruled lines instead of boxed web inputs */
+.pad { background: var(--grain), linear-gradient(178deg, #fff, var(--paper) 40%, #f3f1e6); }
+.pad.shabu { background: var(--grain), linear-gradient(178deg, #fde6ea, var(--paper-pink) 40%, #f6c8d2); }
+.field { border: 0; border-bottom: 2px solid var(--print); background: linear-gradient(transparent 60%, #2447a60d); }
+.field:focus-within { background: #fff8; box-shadow: 0 3px 0 var(--hi-yellow); }
+.stepper { border: 2px solid var(--print); background: none; }
+.sum { border-width: 3px; background: #fff8; rotate: 1deg; }
+.seg { background: #fff6; box-shadow: 2px 3px 0 var(--print-soft); }
+.seg button[aria-pressed="true"] { box-shadow: inset 0 2px 5px #0005; }
+.tab { background: var(--grain), var(--paper); }
+.tab.shabu { background: var(--grain), var(--paper-pink); }
+.tab .tpay { -webkit-mask: var(--tear); mask: var(--tear); padding-bottom: .55rem; }
+.side .new { background: var(--grain), var(--num); outline: 2px dashed #fff7; outline-offset: -.45rem; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

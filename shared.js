@@ -113,9 +113,14 @@ function spiceHTML(o) {
   return `<span class="spice">${[1, 2, 3].map(i => CHILI(i <= n)).join('')}${SPICE[o.spice]}</span>`;
 }
 
+const clock = t => new Date(t).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
 function ticketHTML(o) {
+  const mins = Math.floor((Date.now() - o.t) / 60000);
+  const waiting = o.status === 'wait' || o.status === 'cook';
   return `<article class="ticket ${o.type} ${o.pay ? 'paid' : 'unpaid'} st-${o.status}" style="--tilt:${(o.q * 7) % 5 - 2}">
     <i class="clip"></i>
+    <p class="time${waiting && mins >= 15 ? ' late' : ''}"><span>${clock(o.t)} น.</span>${waiting ? `<span>รอ ${mins} นาที</span>` : ''}</p>
     <header><span class="no"><small>เลขที่</small>${qno(o.q)}</span><span class="type">${TYPE[o.type]}</span></header>
     <p class="name">${esc(o.name) || '<span class="blank">ยังไม่ใส่ชื่อ</span>'}</p>
     <p class="detail">${spiceHTML(o)}${o.sauce ? `<span class="sauce">น้ำจิ้ม ${o.sauce} ถ้วย</span>` : ''}</p>
