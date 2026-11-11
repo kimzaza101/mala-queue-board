@@ -21,10 +21,23 @@ A two-screen order queue for a one-person Thai mala stall. No login, no server, 
 - เปิดคิวใหม่: "พี่ต้น ปิ้งย่าง เผ็ดกลาง 120 บาท โอนแล้ว"
 - แก้คิวเดิม: "คิว 5 จ่ายแล้ว เงินสด", "คิว 5 เสร็จ", "คิว 5 รับแล้ว"
 
+## คลาวด์ (Cloudflare Workers + D1)
+
+โฟลเดอร์ `cloud/` คือ Worker ที่รับสำเนายอดขายจากโน๊ตบุ๊ค (ไม่มีชื่อลูกค้าและหมายเหตุ) และหน้าสรุปยอดออนไลน์สำหรับมือถือ
+ทั้งสองทางต้องมีรหัสร้าน ซึ่งอยู่หลัง `#` ของลิงก์ร้าน
+
+    cd cloud
+    npx wrangler d1 create mala-queue        # ใส่ database_id ใน wrangler.jsonc
+    npx wrangler d1 execute mala-queue --remote --file schema.sql
+    npx wrangler deploy
+    npx wrangler secret put SHOP_KEY
+
+เชื่อมจากโน๊ตบุ๊ค: จอล่าง → สรุปวัน → วางลิงก์ร้าน `https://<worker>/#<รหัสร้าน>` → เชื่อม
+
 ## Test
 
     node test.js
 
 ## แผนต่อไป
 
-สำรองขึ้นคลาวด์พร้อมหน้าสรุปย้อนหลัง, รับออเดอร์ผ่าน Telegram
+รับออเดอร์ผ่าน Telegram
