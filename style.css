@@ -229,7 +229,7 @@ html:has(.control) { font-size: clamp(14px, min(4.5vh, 1.5vw), 22px); }
 .pad.empty { display: block; align-content: center; text-align: center; font-size: 1.15rem; line-height: 1.7; color: #171a3399; }
 .pad.empty b { color: var(--num); }
 .row { display: flex; gap: .5rem; min-height: 0; }
-.grow { flex: 1 1 8rem; min-width: 0; }
+.grow { flex: 1 1 4rem; min-width: 4rem; }
 
 .padno, .sum { display: grid; align-content: center; justify-items: center; padding: 0 .4rem; flex: none; }
 .padno small, .sum small { font-size: max(.7rem, 11.5px); font-weight: 600; color: var(--print); }
@@ -251,10 +251,10 @@ html:has(.control) { font-size: clamp(14px, min(4.5vh, 1.5vw), 22px); }
 .stepper button { width: 3.3rem; font: 800 1.9rem/1 var(--form); color: var(--print); }
 .stepper button:active { background: var(--print); color: #fff; }
 
-.seg { display: flex; flex: 1 1 0; min-width: 0; border: 2px solid var(--print); }
+.seg { display: flex; flex: 1 0 auto; border: 2px solid var(--print); }
 .row:nth-child(2) .seg:first-child { flex: 0 0 11rem; }
 .seg button {
-  flex: 1 1 0; min-width: 0; min-height: 3.2rem; padding: 0 .2rem;
+  flex: 1 1 auto; min-height: 3.2rem; padding: 0 .55rem;   /* sized by its label, so long ones are not squeezed */
   font-weight: 800; font-size: 1rem; color: var(--print); white-space: nowrap;
   transition: background .12s;
 }

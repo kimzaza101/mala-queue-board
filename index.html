@@ -8,6 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Itim&family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>
+// One address for both screens: a tall window shows the queue board. Add ?stay to the address to turn this off.
+if (!location.search.includes('stay')) {
+  const swap = () => { if (innerHeight > 550) location.replace('board.html'); };
+  swap(); addEventListener('resize', swap);
+}
+</script>
 </head>
 <body class="control">
 <!--

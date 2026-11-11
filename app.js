@@ -139,7 +139,7 @@ addEventListener('keydown', e => {
   toggleMic();
 });
 
-$('openBoard').onclick = () => window.open('board.html', 'mala-board');
+$('openBoard').onclick = () => window.open('board.html?stay', 'mala-board');
 
 function renderSummary() {
   const s = summarize(state.orders);
