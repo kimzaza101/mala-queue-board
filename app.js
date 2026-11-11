@@ -11,7 +11,8 @@ function tabHTML(o) {
   return `<button type="button" class="tab ${o.type} ${o.pay ? 'paid' : 'unpaid'}" data-id="${o.id}" aria-pressed="${o.id === sel}">
     <b>${qno(o.q)}</b>
     <span class="tname">${esc(o.name) || '—'}</span>
-    <span class="tstatus">${STATUS[o.status]}</span>
+    <span class="tdetail">${TYPE[o.type]}${o.type === 'grill' ? ' · ' + (o.spice ? SPICE[o.spice] : 'เผ็ด ?') : ''}${o.sauce ? ` · จิ้ม ${o.sauce}` : ''}</span>
+    <span class="tstatus st-${o.status}">${STATUS[o.status]}</span>
     <span class="tpay">${o.pay ? PAY[o.pay] : 'ยังไม่จ่าย'} ${baht(total(o))}</span>
   </button>`;
 }
