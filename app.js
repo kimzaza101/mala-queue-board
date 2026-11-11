@@ -103,6 +103,41 @@ $('del').onclick = () => {
   open(null);
 };
 
+// Voice: one touch (or the space bar), one sentence. The parser lives in shared.js.
+function say(msg, err = false) { $('heard').textContent = msg; $('heard').classList.toggle('err', err); }
+function handleVoice(text) {
+  const r = applyVoice(state, text);
+  if (r.error) return say(`${r.error} · ได้ยินว่า “${text}”`, true);
+  saveState(state);
+  showDone = false;
+  open(isActive(r.order) ? r.order.id : null);
+  say(`คิว ${qno(r.order.q)} · “${text}”`);
+}
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec, listening = false;
+function toggleMic() {
+  if (!Rec) return say('เบราว์เซอร์นี้ฟังเสียงไม่ได้ ใช้ Chrome', true);
+  if (listening) return rec.stop();
+  rec = new Rec();
+  rec.lang = 'th-TH';
+  rec.interimResults = true;
+  rec.onstart = () => { listening = true; $('mic').setAttribute('aria-pressed', true); say('กำลังฟัง…'); };
+  rec.onresult = e => {
+    const r = e.results[e.results.length - 1];
+    r.isFinal ? handleVoice(r[0].transcript.trim()) : say(r[0].transcript);
+  };
+  rec.onerror = e => say({ 'not-allowed': 'ไมค์ถูกปิดกั้น กดรูปกุญแจข้างที่อยู่เว็บเพื่ออนุญาต', network: 'ไม่มีเน็ต ฟังเสียงไม่ได้',
+                           'no-speech': 'ไม่ได้ยินเสียง ลองใหม่' }[e.error] || `ไมค์มีปัญหา (${e.error})`, true);
+  rec.onend = () => { listening = false; $('mic').setAttribute('aria-pressed', false); };
+  rec.start();
+}
+$('mic').onclick = toggleMic;
+addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat || e.target.closest('input, button, dialog')) return;
+  e.preventDefault();
+  toggleMic();
+});
+
 $('openBoard').onclick = () => window.open('board.html', 'mala-board');
 
 function renderSummary() {

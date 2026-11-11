@@ -23,13 +23,20 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
     ออเดอร์ใหม่
   </button>
+  <button id="mic" class="mic" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span>พูดสั่ง</span>
+  </button>
   <button id="openBoard" type="button">เปิดกระดาน</button>
   <button id="openSummary" type="button">สรุปวัน</button>
 </nav>
 
 <section class="strip" aria-label="คิวทั้งหมด">
   <div id="tabs" class="tabs"></div>
-  <button id="toggleDone" class="toggle-done" type="button" aria-pressed="false"></button>
+  <div class="strip-foot">
+    <button id="toggleDone" class="toggle-done" type="button" aria-pressed="false"></button>
+    <p id="heard" class="heard" role="status"></p>
+  </div>
 </section>
 
 <form id="pad" class="pad" autocomplete="off" hidden>
