@@ -35,6 +35,8 @@ applyVoice(v, 'คิว 2 จ่ายแล้ว เงินสด');
 applyVoice(v, 'คิวที่ 2 เสร็จแล้ว');
 assert.deepEqual([o2.pay, o2.status, o2.name, v.orders.length], ['cash', 'done', 'น้องมายด์', 2]);
 applyVoice(v, 'คิว 1 ยังไม่จ่าย'); assert.equal(o1.pay, null);
+applyVoice(v, 'คิว 1 15 ไม้'); assert.equal(o1.price, 150);   // skewers x 10
+applyVoice(v, 'คิว 1 8'); assert.equal(o1.price, 80);          // a bare number is skewers too
 assert.equal(applyVoice(v, 'คิว 9 เสร็จ').error, 'ไม่พบคิว 9');
 assert.ok(applyVoice(v, '  ').error);
 assert.equal(v.orders.length, 2);

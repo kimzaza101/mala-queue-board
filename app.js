@@ -110,7 +110,7 @@ function open(id) {
   const o = current();
   if (o) {
     $('f-name').value = o.name;
-    $('f-price').value = o.price || '';
+    $('f-price').value = o.price ? o.price / STICK_PRICE : '';
     $('f-note').value = o.note;
   }
   resetDel();
@@ -133,7 +133,7 @@ $('pad').oninput = e => {
   const o = current(); if (!o) return;
   if (e.target.name === 'price') {
     e.target.value = e.target.value.replace(/\D/g, '');
-    o.price = Number(e.target.value) || 0;
+    o.price = (Number(e.target.value) || 0) * STICK_PRICE;
   } else o[e.target.name] = e.target.value;
   commit();
 };

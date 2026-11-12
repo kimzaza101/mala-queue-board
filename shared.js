@@ -1,5 +1,6 @@
 // Shared by the control screen (index.html), the queue board (board.html) and test.js.
 const SAUCE_PRICE = 10;
+const STICK_PRICE = 10;   // every skewer costs the same; price is stored in baht as sticks x this
 const TYPE = { grill: 'ปิ้งย่าง', shabu: 'ชาบู' };
 const SPICE = { none: 'ไม่เผ็ด', low: 'เผ็ดน้อย', mid: 'เผ็ดกลาง', high: 'เผ็ดมาก' };
 const SPICE_LEVEL = { none: 0, low: 1, mid: 2, high: 3 };
@@ -47,7 +48,8 @@ function newDay(state, today) {
 }
 
 // Turns one spoken or typed Thai sentence into order fields. Whatever is left over is the name.
-// shortcut: prices must arrive as digits ("120 บาท"); upgrade if the recognizer starts spelling numbers out.
+// A number means skewers ("12 ไม้" or just "12") unless it is followed by บาท.
+// shortcut: numbers must arrive as digits; upgrade if the recognizer starts spelling them out.
 function parseVoice(text) {
   let t = ` ${text} `;
   const f = {};
@@ -66,7 +68,9 @@ function parseVoice(text) {
     take(/รับ(?:ของ)?แล้ว/, () => f.status = 'picked') ||
     take(/เสร็จ(?:แล้ว)?/, () => f.status = 'done') ||
     take(/รอทำ/, () => f.status = 'wait');
-  take(/(\d+)\s*บาท/, m => f.price = Number(m[1])) || take(/(\d+)/, m => f.price = Number(m[1]));
+  take(/(\d+)\s*ไม้/, m => f.price = Number(m[1]) * STICK_PRICE) ||
+    take(/(\d+)\s*บาท/, m => f.price = Number(m[1])) ||
+    take(/(\d+)/, m => f.price = Number(m[1]) * STICK_PRICE);
   const name = t.replace(/จ่ายแล้ว|จ่าย|แล้ว|บาท|ถ้วย|ครับ|ค่ะ/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
   return { q, f, name };
 }
@@ -123,7 +127,7 @@ function ticketHTML(o) {
     <p class="time${waiting && mins >= 15 ? ' late' : ''}"><span>${clock(o.t)} น.</span>${waiting ? `<span>รอ ${mins} นาที</span>` : ''}</p>
     <header><span class="no"><small>เลขที่</small>${qno(o.q)}</span><span class="type">${TYPE[o.type]}</span></header>
     <p class="name">${esc(o.name) || '<span class="blank">ยังไม่ใส่ชื่อ</span>'}</p>
-    <p class="detail">${spiceHTML(o)}${o.sauce ? `<span class="sauce">น้ำจิ้ม ${o.sauce} ถ้วย</span>` : ''}</p>
+    <p class="detail">${o.price ? `<span class="sticks">${o.price / STICK_PRICE} ไม้</span>` : ''}${spiceHTML(o)}${o.sauce ? `<span class="sauce">น้ำจิ้ม ${o.sauce} ถ้วย</span>` : ''}</p>
     <p class="note">${esc(o.note)}</p>
     <p class="status">${STATUS[o.status]}</p>
     <footer><span class="payline">${o.pay ? PAY[o.pay] : 'ยังไม่จ่าย'}</span><span class="amt">${baht(total(o))}</span></footer>
