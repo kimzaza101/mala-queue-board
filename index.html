@@ -50,7 +50,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <div class="row">
     <output class="padno"><small>เลขที่</small><b id="f-q"></b></output>
     <label class="field grow"><span>ชื่อลูกค้า</span><input id="f-name" name="name" maxlength="30" enterkeyhint="next"></label>
-    <label class="field price"><span>จำนวนไม้ ×10</span><input id="f-price" name="price" inputmode="numeric" maxlength="3"></label>
+    <div class="field stepper sticks" role="group" aria-label="จำนวนไม้ ไม้ละ 10 บาท">
+      <span>จำนวนไม้ ×10</span>
+      <button type="button" data-stick="-1" aria-label="ลดจำนวนไม้">−</button>
+      <input id="f-price" name="price" inputmode="numeric" maxlength="3" aria-label="จำนวนไม้">
+      <button type="button" data-stick="1" aria-label="เพิ่มจำนวนไม้">+</button>
+    </div>
     <div class="field stepper" role="group" aria-label="น้ำจิ้ม ถ้วยละ 10 บาท">
       <span>น้ำจิ้ม ×10</span>
       <button type="button" data-sauce="-1" aria-label="ลดน้ำจิ้ม">−</button>

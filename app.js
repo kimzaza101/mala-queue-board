@@ -145,6 +145,10 @@ $('pad').onclick = e => {
   const o = current(); if (!o) return;
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.sauce) o.sauce = Math.max(0, o.sauce + Number(b.dataset.sauce));
+  else if (b.dataset.stick) {
+    o.price = Math.max(0, o.price + Number(b.dataset.stick) * STICK_PRICE);
+    $('f-price').value = o.price ? o.price / STICK_PRICE : '';
+  }
   else if (b.dataset.k === 'type') setType(o, b.dataset.v);
   else if (b.dataset.k) o[b.dataset.k] = b.dataset.v || null;
   else return;
